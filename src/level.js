@@ -8,7 +8,8 @@ import { buildHumanoid } from './enemies.js';
 
 // Doodle Mexico is built and kept, but off the menu until it is ready; flip this to offer it again
 export const MEXICO_READY = false;
-export const LEVELS = [{ key: 'district', name: 'DOODLE DISTRICT', blurb: 'strade, tetti e scale antincendio' }, ...(MEXICO_READY ? [{ key: 'mexico', name: 'DOODLE MEXICO', blurb: 'una piazza bruciata dal sole · piñatas, tacos e mariachi' }] : [])];
+// mpOnly maps show up only in the multiplayer lobby, never in the solo picker
+export const LEVELS = [{ key: 'district', name: 'DOODLE DISTRICT', blurb: 'strade, tetti e scale antincendio' }, { key: 'classic', name: 'DISTRICT CLASSICA', blurb: 'la mappa del singleplayer · torre, gru e piazza', mpOnly: true }, ...(MEXICO_READY ? [{ key: 'mexico', name: 'DOODLE MEXICO', blurb: 'una piazza bruciata dal sole · piñatas, tacos e mariachi' }] : [])];
 
 function createBuilder(scene, world) {
   const geos = {}; const L = { rings: [], spawns: [], snipers: [], pickups: [], animated: [], meshes: [], playerStart: new THREE.Vector3(0, 0, 42), bounds: { minX: -55, maxX: 55, minZ: -55, maxZ: 55 }, arenaSpawns: [], grappleMovers: [], breakables: [], key: 'district' };
@@ -466,5 +467,12 @@ function buildMexico(B, arena = false) {
 
 export function buildLevel(scene, world, key = 'district', opts = {}) {
   const B = createBuilder(scene, world);
-  return key === 'mexico' ? buildMexico(B, !!opts.arena) : buildDistrict(B, !!opts.arena);
+  if (key === 'mexico') return buildMexico(B, !!opts.arena);
+  // the classic map is the solo district as it is, played as a match: same block, plus spots to drop people in
+  if (key === 'classic') {
+    const L = buildDistrict(B, false); L.key = 'classic';
+    for (const [x, y, z] of [[-34, 12.2, 12], [34, 12.2, 18], [-48, 7.2, -30], [48, 7.2, -30], [-8, 11.2, -45], [16, 7.2, -45], [-40, 0, 18], [40, 0, 8], [0, 4.2, 3], [-6, 0, 36], [6, 0, 36], [-50, 0, 0], [50, 0, 0], [0, 0, 50], [-30, 0, 49], [30, 0, 48]]) L.arenaSpawns.push(new THREE.Vector3(x, y, z));
+    return L;
+  }
+  return buildDistrict(B, !!opts.arena);
 }
